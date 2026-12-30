@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ed">
+<title>Kaizen 2027</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20251f;background:#f5f3ed}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);max-width:620px;margin-inline:auto}
+header{padding:24px 4px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:28px;margin:0 0 5px;letter-spacing:-.7px}p{margin:0;color:#74786f;font-size:13px}
+.pill{background:#e5eadf;color:#48633f;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:700}
+.card{background:white;border:1px solid #e9e8e1;border-radius:20px;padding:18px;margin:10px 0;box-shadow:0 3px 14px #26351a08}
+.label{font-size:12px;color:#7c8178;font-weight:650;text-transform:uppercase;letter-spacing:.6px}
+.progressline{height:9px;background:#edf0e9;border-radius:20px;overflow:hidden;margin:12px 0 8px}.bar{height:100%;width:0;background:#78956c;border-radius:20px;transition:width .2s}
+.stats{display:flex;align-items:end;justify-content:space-between}.percent{font-size:32px;font-weight:750;letter-spacing:-1px}
+h2{font-size:18px;margin:3px 0 14px}.task{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #f0f0eb}.task:last-child{border:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:#6f8c63;flex:none}.task span{flex:1;font-size:15px}.task.done span{text-decoration:line-through;color:#969b91}
+.small{font-size:12px;color:#858a80}.btn{border:0;border-radius:13px;padding:12px 15px;background:#6f8c63;color:white;font-weight:700;font-size:14px}.btn.secondary{background:#edf1e9;color:#4f6846}.actions{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],input[type=time]{font:inherit;border:1px solid #dedfd7;border-radius:12px;padding:12px;background:#fff;min-width:0}
+.addrow{display:flex;gap:8px}.addrow input{flex:1;min-width:0}
+.reminder{display:flex;align-items:center;gap:12px;padding:10px 0}.reminder b{font-size:14px}.reminder .small{margin-top:3px}
+footer{text-align:center;color:#92968d;font-size:11px;padding:20px 8px 30px}
+</style>
+</head>
+<body>
+<header><div><h1>Kaizen 2027</h1><p>Маленькие шаги — большие результаты</p></div><span class="pill">МОЙ ГОД</span></header>
+<section class="card">
+ <div class="stats"><div><div class="label">Прогресс за сегодня</div><div class="percent" id="percent">0%</div></div><div class="small" id="count">0 из 7 выполнено</div></div>
+ <div class="progressline"><div class="bar" id="bar"></div></div>
+ <div class="small">Отмечай выполненные задачи — прогресс обновится автоматически.</div>
+</section>
+<section class="card">
+ <div class="label" id="today"></div><h2>Мои ежедневные задачи</h2>
+ <div id="tasks"></div>
+ <div class="addrow" style="margin-top:14px"><input id="newTask" type="text" placeholder="Добавить свою задачу"><button class="btn" id="add">＋</button></div>
+</section>
+<section class="card">
+ <div class="label">Мои напоминания</div><h2>Расписание</h2>
+ <div class="reminder"><div style="font-size:23px">🔔</div><div style="flex:1"><b>Коран и утреннее чтение</b><div class="small">Пример напоминания</div></div><input aria-label="Время напоминания" type="time" value="04:30"></div>
+ <div class="reminder"><div style="font-size:23px">🔔</div><div style="flex:1"><b>Арабский язык</b><div class="small">Пример напоминания</div></div><input aria-label="Время напоминания" type="time" value="20:00"></div>
+ <div class="small" style="margin-top:8px">В этой первой версии время показано как расписание. Реальные уведомления и надёжный звуковой будильник подключаются отдельно.</div>
+</section>
+<section class="card">
+ <div class="label">Принцип Kaizen</div><h2>Сегодня достаточно стать немного лучше, чем вчера.</h2>
+ <div class="actions"><button class="btn secondary" id="reset">Сбросить галочки на сегодня</button></div>
+</section>
+<footer>Ваш личный планировщик • Данные задач сохраняются в этом браузере</footer>
+<script>
+const defaults=["Намаз и Коран","Арабский язык — 20 минут","Английский — 15 минут","Работа над доходом","10 000 шагов","Контроль расходов","Чтение — 15 минут"];
+const dateKey=()=>new Date().toLocaleDateString('en-CA');
+let data=JSON.parse(localStorage.getItem('kaizen2027')||'{}');
+function todayData(){let k=dateKey();if(!data[k])data[k]={tasks:defaults.map(t=>({name:t,done:false}))};return data[k]}
+function save(){localStorage.setItem('kaizen2027',JSON.stringify(data));render()}
+function render(){let d=todayData(),root=document.getElementById('tasks');root.innerHTML='';
+d.tasks.forEach((t,i)=>{let row=document.createElement('label');row.className='task'+(t.done?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.addEventListener('change',()=>{d.tasks[i].done=cb.checked;save()});let span=document.createElement('span');span.textContent=t.name;row.append(cb,span);root.append(row)});
+let n=d.tasks.filter(t=>t.done).length,p=d.tasks.length?Math.round(n/d.tasks.length*100):0;document.getElementById('percent').textContent=p+'%';document.getElementById('count').textContent=n+' из '+d.tasks.length+' выполнено';document.getElementById('bar').style.width=p+'%';document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+document.getElementById('add').onclick=()=>{let el=document.getElementById('newTask'),v=el.value.trim();if(!v)return;todayData().tasks.push({name:v,done:false});el.value='';save()};
+document.getElementById('newTask').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('add').click()});
+document.getElementById('reset').onclick=()=>{todayData().tasks.forEach(t=>t.done=false);save()};
+render();
+</script>
+</body></html>
